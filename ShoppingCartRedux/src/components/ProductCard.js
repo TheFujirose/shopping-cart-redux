@@ -15,7 +15,7 @@ import {
 	Alert,
 } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
-import { addToCart, selectCartItems } from '../store/cartSlice';
+import { addToCart, selectCartItems } from '../store/productSlice';
 const ProductCard = ({ product }) => {
 	const dispatch = useDispatch();
 	const cartItems = useSelector(selectCartItems);

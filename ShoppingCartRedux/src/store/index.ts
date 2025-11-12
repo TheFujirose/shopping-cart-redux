@@ -10,14 +10,18 @@
  */
 
 import { configureStore } from '@reduxjs/toolkit';
-import productsReducer from './productsSlice';
+import productsReducer from './productSlice'
 import cartReducer from './cartSlice';
-
+import { api } from '../api/products';
 // Configure the Redux store with our reduxers
 export const store = configureStore({
 	reducer: {
+		// Add generated RTK Query "API Slice" caching reducer
+		[api.reducerPath]: api.reducer,
 		// Each key here becomes a branch in our state tree
 		products: productsReducer, // state.products
 		cart: cartReducer, // state.cart
 	},
+	// Add the RTK Query API middleware
+	middleware: getDefaultMiddleware => getDefaultMiddleware().concat(api.middleware)
 });

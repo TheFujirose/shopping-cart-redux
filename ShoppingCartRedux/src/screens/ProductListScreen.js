@@ -17,18 +17,19 @@ import {
 } from 'react-native';
 import SafeAreaView from 'react-native-safe-area-context'
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchProducts } from '../store/productsSlice';
 import { selectCartItemsCount } from '../store/cartSlice';
+import { fetchProducts } from '../store/productSlice';
 import ProductCard from '../components/ProductCard';
+import { useGetProductsQuery } from '../api/products';
 
 const ProductListScreen = ({ navigation }) => {
 	const dispatch = useDispatch();
-	// Select state from Redux store
 	const {
-		items: products,
-		loading,
-		error,
-	} = useSelector(state => state.products);
+		items: products = [],
+		isLoading,
+		isError,
+		error
+	} = useGetProductsQuery();
 	const cartItemsCount = useSelector(selectCartItemsCount);
 	// Fetch products when component mounts
 	useEffect(() => {
@@ -39,7 +40,7 @@ const ProductListScreen = ({ navigation }) => {
 		dispatch(fetchProducts());
 	};
 	// Render loading state
-	if (loading && products.length === 0) {
+	if (isLoading && products.length === 0) {
 		return (
 			<View style={styles.centerContainer}>
 				<ActivityIndicator size="large" color="#3498db" />
@@ -48,10 +49,11 @@ const ProductListScreen = ({ navigation }) => {
 		);
 	}
 	// Render error state
-	if (error) {
+	if (isError) {
+		console.log(error)
 		return (
 			<View style={styles.centerContainer}>
-				<Text style={styles.errorText}>Error: {error}</Text>
+				<Text style={styles.errorText}>Error: {error.error}</Text>
 				<Pressable
 					accessible={true}
 					accessibilityHint='Error on loading; Retry to refresh.'
@@ -85,7 +87,7 @@ const ProductListScreen = ({ navigation }) => {
 				contentContainerStyle={styles.list}
 				refreshControl={
 					<RefreshControl
-						refreshing={loading}
+						refreshing={isLoading}
 						onRefresh={handleRefresh}
 						colors={['#3498db']}
 					/>

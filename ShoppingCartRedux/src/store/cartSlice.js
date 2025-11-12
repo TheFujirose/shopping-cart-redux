@@ -1,99 +1,75 @@
 /**
- * @fileoverview Manages the state for products
+ * @fileoverview Manages shopping cart state
  * @author Horia Humaila
  * @author Carson Fujita
  * @version 1.0.0
  * @license GPL-3.0-or-later
- * @description creates a redux thunk that manages loading state, product list, error handing, and async fetching
+ * @description description Manages shopping cart state to inlcude cart item with quantities, add/remove/update operations, and total calculations with selectors
+ *
+ * @example
+ * provide example of use
  */
-
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import axios from 'axios';
-
-// Async thunk for fetching products from API
-// createAsyncThunk handles the promise lifecycle automatically
-export const fetchProducts = createAsyncThunk(
-	'products/fetchProducts', // Action type prefix
-	async () => {
-		// Simulate API call with fake data (replace with real API)
-		const response = await new Promise(resolve => {
-			setTimeout(() => {
-				resolve({
-					data: [
-						{
-							id: 1,
-							title: 'Smartphone',
-							price: 699.99,
-							description: 'Latest model with 5G',
-							image: 'https://via.placeholder.com/150',
-						},
-						{
-							id: 2,
-							title: 'Laptop',
-							price: 1299.99,
-							description: 'Powerful laptop for professionals',
-							image: 'https://via.placeholder.com/150',
-						},
-						{
-							id: 3,
-							title: 'Headphones',
-							price: 199.99,
-							description: 'Noise-cancelling wireless headphones',
-							image: 'https://via.placeholder.com/150',
-						},
-						{
-							id: 4,
-							title: 'Smart Watch',
-							price: 399.99,
-							description: 'Track your fitness and stay connected',
-							image: 'https://via.placeholder.com/150',
-						},
-						{
-							id: 5,
-							title: 'Tablet',
-							price: 549.99,
-							description: '10-inch display with stylus support',
-							image: 'https://via.placeholder.com/150',
-						},
-					],
-				});
-			}, 1000); // Simulate network delay
-		});
-		return response.data;
-	},
-);
-// Create the products slice
-const productsSlice = createSlice({
-	name: 'products',
+import { createSlice, createSelector } from '@reduxjs/toolkit';
+const cartSlice = createSlice({
+	name: 'cart',
 	initialState: {
-		items: [],
-		// Array of product objects
-		loading: false,
-		// Loading state for UI feedback
-		error: null,
-		// Error message if fetch fails
+		items: [], // Array of {id, title, price, quantity}
 	},
 	reducers: {
-		// Regular reducers (none needed for this example)
-	},
-	extraReducers: builder => {
-		// Handle async action states
-		builder
-			// When fetch starts
-			.addCase(fetchProducts.pending, state => {
-				state.loading = true;
-				state.error = null;
-			})
-			// When fetch succeeds
-			.addCase(fetchProducts.fulfilled, (state, action) => {
-				state.loading = false;
-				state.items = action.payload;
-			})
-			// When fetch fails
-			.addCase(fetchProducts.rejected, (state, action) => {
-				state.loading = false;
-				state.error = action.error.message;
-			});
+		// Add item to cart or increase quantity if exists
+		addToCart: (state, action) => {
+			const existingItem = state.items.find(
+				item => item.id === action.payload.id,
+			);
+			if (existingItem) {
+				// Item exists, increase quantity
+				existingItem.quantity += 1;
+			} else {
+				// New item, add to cart with quantity 1
+				state.items.push({
+					...action.payload,
+					quantity: 1,
+				});
+			}
+		},
+		// Remove item completely from cart
+		removeFromCart: (state, action) => {
+			state.items = state.items.filter(item => item.id !== action.payload);
+		},
+		// Update item quantity
+		updateQuantity: (state, action) => {
+			const { id, quantity } = action.payload;
+			const matching_item = state.items.find(item => item.id === id);
+			if (matching_item) {
+				if (quantity <= 0) {
+					// Remove item if quantity is 0 or less
+					state.items = state.items.filter(item => item.id !== id);
+				} else {
+					// Update quantity
+					matching_item.quantity = quantity;
+				}
+			}
+		},
+		// Clear entire cart
+		clearCart: state => {
+			state.items = [];
+		},
 	},
 });
-export default productsSlice.reducer;
+// Export actions
+export const { addToCart, removeFromCart, updateQuantity, clearCart } =
+	cartSlice.actions;
+// Selectors
+// Basic selector to get cart items
+export const selectCartItems = state => state.cart.items;
+// Memoized selector to calculate total items in cart
+export const selectCartItemsCount = createSelector([selectCartItems], items =>
+	items.reduce((total, item) => total + item.quantity, 0),
+);
+// Memoized selector to calculate total price
+export const selectCartTotal = createSelector([selectCartItems], items =>
+	items
+		.reduce((total, item) => total + item.price * item.quantity, 0)
+		.toFixed(2),
+);
+export default cartSlice.reducer;

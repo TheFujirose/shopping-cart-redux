@@ -12,7 +12,7 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useDispatch } from 'react-redux';
-import { updateQuantity, removeFromCart } from '../store/cartSlice';
+import { updateQuantity, removeFromCart } from '../store/productSlice';
 const CartItem = ({ item }) => {
 	const dispatch = useDispatch();
 	// Handle quantity increase
