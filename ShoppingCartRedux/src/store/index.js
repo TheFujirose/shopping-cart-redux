@@ -1,11 +1,23 @@
 /**
- * @fileoverview Description of file purpose and contents
- * @author Horia Humaila 
- * @author Carson Fujita 
+ * @fileoverview this file sets up the central Redux store using Redux Toolkit
+ *   the store combines all slices (reducers) into a single state tree
+ * @author Horia Humaila
+ * @author Carson Fujita
  * @version 1.0.0
  * @license GPL-3.0-or-later
- * @description description but more detailed
- *
- * @example
- * provide example of use
+ * @description Creates a central Redux store that combines the products reducer and cart reducer into one state tree
+ *  The one call to configure store also added middleware for thunk and checking state mutation
  */
+
+import { configureStore } from '@reduxjs/toolkit';
+import productsReducer from './productsSlice';
+import cartReducer from './cartSlice';
+
+// Configure the Redux store with our reduxers
+export const store = configureStore({
+	reducer: {
+		// Each key here becomes a branch in our state tree
+		products: productsReducer, // state.products
+		cart: cartReducer, // state.cart
+	},
+});
