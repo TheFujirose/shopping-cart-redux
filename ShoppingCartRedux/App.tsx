@@ -5,41 +5,52 @@
  * @format
  */
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
 import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
+	SafeAreaProvider,
 } from 'react-native-safe-area-context';
+import React from 'react';
+import { Provider } from 'react-redux';
+import { NavigationContainer } from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
+import { store } from './src/store';
+import ProductListScreen from './src/screens/ProductListScreen';
+import CartScreen from './src/screens/CartScreen';
+
+const Stack = createStackNavigator();
 
 function App() {
-  const isDarkMode = useColorScheme() === 'dark';
 
-  return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
-  );
+	return (
+		<SafeAreaProvider>
+			<Provider store={store}>
+				<NavigationContainer>
+					<Stack.Navigator
+						initialRouteName="Products"
+						screenOptions={{
+							headerStyle: {
+								backgroundColor: '#3498db',
+							},
+							headerTintColor: '#fff',
+							headerTitleStyle: {
+								fontWeight: 'bold',
+							},
+						}}
+					>
+						<Stack.Screen
+							name="Products"
+							component={ProductListScreen}
+							options={{ title: 'Shop' }}
+						/>
+						<Stack.Screen
+							name="Cart"
+							component={CartScreen}
+							options={{ title: 'Shopping Cart' }}
+						/>
+					</Stack.Navigator>
+				</NavigationContainer>
+			</Provider>
+		</SafeAreaProvider>
+	);
 }
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
 
 export default App;
