@@ -10,13 +10,13 @@
  * provide example of use
  */
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
-import type { Product } from '../store/productSlice'
+import type { Product } from '../store/inventorySlicece'
 
 export const api = createApi({
 	reducerPath: 'api',
 	baseQuery: fetchBaseQuery({
 		// Fill in your own server starting URL here
-		baseUrl: '/productApi'
+		baseUrl: '/api'
 	}),
 	endpoints: builder => ({
 		// A query endpoint with no arguments

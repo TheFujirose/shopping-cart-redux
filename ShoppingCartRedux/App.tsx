@@ -16,10 +16,21 @@ import { store } from './src/store';
 import ProductListScreen from './src/screens/ProductListScreen';
 import CartScreen from './src/screens/CartScreen';
 
-const Stack = createStackNavigator();
+
+/**
+ * Object type with mapping for route names to the param of the route.
+ * Important for typechecking
+*/
+export type RootStackParamList = {
+	Products: { title: string };
+	Cart: { title: string };
+
+}
+
+//Pass types as generics
+const Stack = createStackNavigator<RootStackParamList>();
 
 function App() {
-
 	return (
 		<SafeAreaProvider>
 			<Provider store={store}>

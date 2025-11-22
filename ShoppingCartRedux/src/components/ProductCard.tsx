@@ -15,7 +15,7 @@ import {
 	Alert,
 } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
-import { addToCart, selectCartItems } from '../store/productSlice';
+import { addToCart, selectCartItems } from '../store/inventorySlicece';
 const ProductCard = ({ product }) => {
 	const dispatch = useDispatch();
 	const cartItems = useSelector(selectCartItems);
@@ -33,36 +33,37 @@ const ProductCard = ({ product }) => {
 		);
 	};
 	return (
-		<View style={styles.card}>
-			<Image
-				accessible={true}
-				accessibilityRole='image'
-				accessibilityLabel={product.title}
-				source={{ uri: product.image }}
-				style={styles.image}
-				defaultSource={require('../../assets/placeholder.png')}
-			/>
-			<View style={styles.details}
-				accessible={true}
-				accessibilityLabel={`${product.title} price ${product.price} description: ${product.description}`}>
-				<Text style={styles.title}>{product.title}</Text>
-				<Text style={styles.description} numberOfLines={2}>
-					{product.description}
-				</Text>
-				<Text style={styles.price}>${product.price}</Text>
-				<Pressable
-					accessible={true}
-					accessibilityLabel={inCart ? `In Cart (${quantity})` : 'Add to Cart'}
-					accessibilityHint={`Add ${product.title} to Cart`}
-					style={[styles.button, inCart && styles.buttonInCart]}
-					onPress={handleAddToCart}
-				>
-					<Text style={styles.buttonText}>
-						{inCart ? `In Cart (${quantity})` : 'Add to Cart'}
-					</Text>
-				</Pressable>
-			</View>
-		</View>
+		<View style= { styles.card } >
+		<Image
+				accessible={ true }
+	accessibilityRole = 'image'
+	accessibilityLabel = { product.title }
+	source = {{ uri: product.image }
+}
+style = { styles.image }
+defaultSource = { require('../../assets/placeholder.png') }
+	/>
+	<View style={ styles.details }
+accessible = { true}
+accessibilityLabel = {`${product.title} price ${product.price} description: ${product.description}`}>
+	<Text style={ styles.title }> { product.title } </Text>
+		< Text style = { styles.description } numberOfLines = { 2} >
+			{ product.description }
+			</Text>
+			< Text style = { styles.price } > ${ product.price } </Text>
+				< Pressable
+accessible = { true}
+accessibilityLabel = { inCart? `In Cart (${quantity})` : 'Add to Cart'}
+accessibilityHint = {`Add ${product.title} to Cart`}
+style = { [styles.button, inCart && styles.buttonInCart]}
+onPress = { handleAddToCart }
+	>
+	<Text style={ styles.buttonText }>
+		{ inCart? `In Cart (${quantity})` : 'Add to Cart'}
+</Text>
+	</Pressable>
+	</View>
+	</View>
 	);
 };
 const styles = StyleSheet.create({
