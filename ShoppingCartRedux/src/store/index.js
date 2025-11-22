@@ -9,7 +9,7 @@
  *  The one call to configure store also added middleware for thunk and checking state mutation
  */
 import { configureStore } from '@reduxjs/toolkit';
-import productsReducer from './productsSlice';
+import productsReducer from './productSlice';
 import cartReducer from './cartSlice';
 // ============================================================================
 // STORE CONFIGURATION

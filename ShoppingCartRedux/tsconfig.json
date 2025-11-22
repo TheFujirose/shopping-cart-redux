@@ -4,7 +4,9 @@
 		"**/*.ts",
 		"**/*.tsx",
 		"src/data/products.js",
-		"src/data/products.js"
+		"src/data/products.js",
+		"App.jsx",
+		"App.jsx"
 	],
 	"exclude": [
 		"**/node_modules",
