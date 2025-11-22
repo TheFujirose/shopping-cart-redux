@@ -1,0 +1,7 @@
+*node_modules/
+*.venv/
+*.aux
+*.xml
+*_minted/
+*.bcf
+*.log
