@@ -8,16 +8,28 @@
  * @description Creates a central Redux store that combines the products reducer and cart reducer into one state tree
  *  The one call to configure store also added middleware for thunk and checking state mutation
  */
-
 import { configureStore } from '@reduxjs/toolkit';
-import productsReducer from './productsSlice';
+import productsReducer from './productSlice';
 import cartReducer from './cartSlice';
-
-// Configure the Redux store with our reduxers
+// ============================================================================
+// STORE CONFIGURATION
+// ============================================================================
+// configureStore automatically sets up:
+// - Redux DevTools extension
+// - Thunk middleware for async operations
+// - Development checks for common mistakes
 export const store = configureStore({
-	reducer: {
-		// Each key here becomes a branch in our state tree
-		products: productsReducer, // state.products
-		cart: cartReducer, // state.cart
-	},
+        reducer: {
+                // Each slice gets its own section in the state tree
+                products: productsReducer, // state.products
+                cart: cartReducer, // state.cart
+        },
+        // Optional: Add middleware or modify default behavior
+        // middleware: (getDefaultMiddleware) => getDefaultMiddleware(),
 });
+// ============================================================================
+// TYPE DEFINITIONS (for TypeScript, optional for JavaScript)
+// ============================================================================
+// If using TypeScript, these types would be:
+// export type RootState = ReturnType<typeof store.getState>;
+// export type AppDispatch = typeof store.dispatch;

@@ -1,99 +1,169 @@
 /**
- * @fileoverview Manages the state for products
+ * @fileoverview Manages shopping cart state
  * @author Horia Humaila
  * @author Carson Fujita
  * @version 1.0.0
  * @license GPL-3.0-or-later
- * @description creates a redux thunk that manages loading state, product list, error handing, and async fetching
+ * @description description Manages shopping cart state to inlcude cart item with quantities, add/remove/update operations, and total calculations with selectors
+ *
+ * @example
+ * provide example of use
  */
-
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import axios from 'axios';
-
-// Async thunk for fetching products from API
-// createAsyncThunk handles the promise lifecycle automatically
-export const fetchProducts = createAsyncThunk(
-	'products/fetchProducts', // Action type prefix
-	async () => {
-		// Simulate API call with fake data (replace with real API)
-		const response = await new Promise(resolve => {
-			setTimeout(() => {
-				resolve({
-					data: [
-						{
-							id: 1,
-							title: 'Smartphone',
-							price: 699.99,
-							description: 'Latest model with 5G',
-							image: 'https://via.placeholder.com/150',
-						},
-						{
-							id: 2,
-							title: 'Laptop',
-							price: 1299.99,
-							description: 'Powerful laptop for professionals',
-							image: 'https://via.placeholder.com/150',
-						},
-						{
-							id: 3,
-							title: 'Headphones',
-							price: 199.99,
-							description: 'Noise-cancelling wireless headphones',
-							image: 'https://via.placeholder.com/150',
-						},
-						{
-							id: 4,
-							title: 'Smart Watch',
-							price: 399.99,
-							description: 'Track your fitness and stay connected',
-							image: 'https://via.placeholder.com/150',
-						},
-						{
-							id: 5,
-							title: 'Tablet',
-							price: 549.99,
-							description: '10-inch display with stylus support',
-							image: 'https://via.placeholder.com/150',
-						},
-					],
-				});
-			}, 1000); // Simulate network delay
-		});
-		return response.data;
-	},
-);
-// Create the products slice
-const productsSlice = createSlice({
-	name: 'products',
-	initialState: {
-		items: [],
-		// Array of product objects
-		loading: false,
-		// Loading state for UI feedback
-		error: null,
-		// Error message if fetch fails
-	},
-	reducers: {
-		// Regular reducers (none needed for this example)
-	},
-	extraReducers: builder => {
-		// Handle async action states
-		builder
-			// When fetch starts
-			.addCase(fetchProducts.pending, state => {
-				state.loading = true;
-				state.error = null;
-			})
-			// When fetch succeeds
-			.addCase(fetchProducts.fulfilled, (state, action) => {
-				state.loading = false;
-				state.items = action.payload;
-			})
-			// When fetch fails
-			.addCase(fetchProducts.rejected, (state, action) => {
-				state.loading = false;
-				state.error = action.error.message;
-			});
-	},
+import { createSlice } from '@reduxjs/toolkit';
+// ============================================================================
+// INITIAL STATE
+// ============================================================================
+const initialState = {
+        // Array of cart items
+        // Each item: { id, title, price, image, quantity }
+        items: [],
+        // Total number of items in cart
+        totalQuantity: 0,
+        // Total price of all items
+        totalAmount: 0,
+};
+// ============================================================================
+// HELPER FUNCTIONS
+// ============================================================================
+/**
+ * Calculate cart totals from items array
+ * @param {Array} items - Array of cart items
+ * @returns {Object} - Object with totalQuantity and totalAmount
+ */
+const calculateTotals = items => {
+        return items.reduce(
+                (totals, item) => {
+                        totals.totalQuantity += item.quantity;
+                        totals.totalAmount += item.price * item.quantity;
+                        return totals;
+                },
+                { totalQuantity: 0, totalAmount: 0 },
+        );
+};
+// ============================================================================
+// SLICE DEFINITION
+// ============================================================================
+const cartSlice = createSlice({
+        name: 'cart',
+        initialState,
+        reducers: {
+                // ========================================================================
+                // ADD ITEM TO CART
+                // ========================================================================
+                addToCart: (state, action) => {
+                        // action.payload contains: { id, title, price, image }
+                        const newItem = action.payload;
+                        // Check if item already exists in cart
+                        const existingItem = state.items.find(item => item.id === newItem.id);
+                        if (existingItem) {
+                                // Item exists - increase quantity
+                                existingItem.quantity++;
+                        } else {
+                                // Item doesn't exist - add new item with quantity 1
+                                state.items.push({
+                                        id: newItem.id,
+                                        title: newItem.title,
+                                        price: newItem.price,
+                                        image: newItem.image,
+                                        quantity: 1, // Start with quantity of 1
+                                });
+                        }
+                        // Recalculate totals
+                        const totals = calculateTotals(state.items);
+                        state.totalQuantity = totals.totalQuantity;
+                        state.totalAmount = totals.totalAmount;
+                },
+                // ========================================================================
+                // REMOVE ITEM FROM CART
+                // ========================================================================
+                removeFromCart: (state, action) => {
+                        // action.payload contains the product id to remove
+                        const id = action.payload;
+                        // Filter out the item with matching id
+                        state.items = state.items.filter(item => item.id !== id);
+                        // Recalculate totals
+                        const totals = calculateTotals(state.items);
+                        state.totalQuantity = totals.totalQuantity;
+                        state.totalAmount = totals.totalAmount;
+                },
+                // ========================================================================
+                // INCREASE ITEM QUANTITY
+                // ========================================================================
+                increaseQuantity: (state, action) => {
+                        // action.payload contains the product id
+                        const id = action.payload;
+                        // Find the item
+                        const item = state.items.find(item => item.id === id);
+                        if (item) {
+                                // Increase quantity by 1
+                                item.quantity++;
+                                // Recalculate totals
+                                const totals = calculateTotals(state.items);
+                                state.totalQuantity = totals.totalQuantity;
+                                state.totalAmount = totals.totalAmount;
+                        }
+                },
+                // ========================================================================
+                // DECREASE ITEM QUANTITY
+                // ========================================================================
+                decreaseQuantity: (state, action) => {
+                        // action.payload contains the product id
+                        const id = action.payload;
+                        // Find the item
+                        const item = state.items.find(item => item.id === id);
+                        if (item) {
+                                if (item.quantity === 1) {
+                                        // If quantity is 1, remove item completely
+                                        state.items = state.items.filter(item => item.id !== id);
+                                } else {
+                                        // Otherwise, decrease quantity by 1
+                                        item.quantity--;
+                                }
+                                // Recalculate totals
+                                const totals = calculateTotals(state.items);
+                                state.totalQuantity = totals.totalQuantity;
+                                state.totalAmount = totals.totalAmount;
+                        }
+                },
+                // ========================================================================
+                // CLEAR ENTIRE CART
+                // ========================================================================
+                clearCart: state => {
+                        // Reset to initial state
+                        state.items = [];
+                        state.totalQuantity = 0;
+                        state.totalAmount = 0;
+                },
+        },
 });
-export default productsSlice.reducer;
+// ============================================================================
+// SELECTORS
+// ============================================================================
+// Get all cart items
+export const selectCartItems = state => state.cart.items;
+// Get total quantity in cart
+export const selectCartTotalQuantity = state => state.cart.totalQuantity;
+// Get total amount (price)
+export const selectCartTotalAmount = state => state.cart.totalAmount;
+// Check if cart is empty
+export const selectIsCartEmpty = state => state.cart.items.length === 0;
+// Get quantity of specific item in cart (returns 0 if not in cart)
+export const selectItemQuantity = (state, productId) => {
+        const item = state.cart.items.find(item => item.id === productId);
+        return item ? item.quantity : 0;
+};
+// Check if item is in cart
+export const selectIsInCart = (state, productId) => {
+        return state.cart.items.some(item => item.id === productId);
+};
+// ============================================================================
+// EXPORTS
+// ============================================================================
+export const {
+        addToCart,
+        removeFromCart,
+        increaseQuantity,
+        decreaseQuantity,
+        clearCart,
+} = cartSlice.actions;
+export default cartSlice.reducer;
