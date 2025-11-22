@@ -1,0 +1,75 @@
+\documentclass{article}
+\usepackage[dvipdfm]{graphicx} % graphics for images
+\usepackage[a4paper, margin=1in]{geometry} % change margins
+\usepackage{minted} % code highlight and syntax
+\usepackage[T1]{fontenc}
+\usepackage{float} % for [H]
+\usepackage{csquotes}
+\usepackage{outlines}
+\usepackage[style=apa,backend=biber]{biblatex}
+\addbibresource{bib.bib}
+\title{ Lab Report }
+\author{ Carson Fujita}
+\date{November 2025}
+
+\begin{document}
+
+\maketitle
+
+\section{ScreenShots}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[height=\textheight, keepaspectratio=true]{./screenshots/productlist.pdf}
+	\caption{Product list with loaded products \label{fig:a}}
+\end{figure}
+
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[height=\textheight, keepaspectratio=true]{./screenshots/addedCart.pdf}
+	\caption{Product added to cart (button state changes) \label{fig:b}}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[height=\textheight, keepaspectratio=true]{./screenshots/cart.pdf}
+	\caption{Cart screen with items \label{fig:c}}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[height=\textheight, keepaspectratio=true]{./screenshots/cartUpdated.pdf}
+	\caption{Cart with updated quantities \label{fig:d}}
+\end{figure}
+
+\section{Report}
+
+Unfortunately Redux DevTools doesn't work without direct integration into code.
+
+\subsection*{Simplified Configuration}
+
+According to redux documentation, \emph{configureStore} does a number of things that reduce boilerplate, offers improved API, applies Thunk middleware, and invokes \emph{combineReducers} \parencite[para. 1-3]{ConfigureStore}.
+
+\begin{figure}[H]
+	\inputminted[firstline=17,lastline=29]{jsx}{../ShoppingCartRedux/src/store/index.js}
+\end{figure}
+
+\subsection*{Reducer Logic}
+
+Reducers must be pure functions, so react native toolkit uses a library called Immer to allow psuedo-mutation logic that turns into safe immutable updates; the \emph{createSlice} and \emph{createReducer} does this automatically \parencite{ReducersDoc}.
+
+\begin{figure}[H]
+	\inputminted[firstline=50,lastline=75,gobble=14]{jsx}{../ShoppingCartRedux/src/store/cartSlice.js}
+\end{figure}
+
+
+\subsection*{Async Logic}
+Asyncthunk is a fuction that accepts a action and callback \parencite[para. 1]{Thunka} It creates a promise lifecycle so it's perfect for API use due to it's asynchronous logic. 
+
+\begin{figure}[H]
+	\inputminted[firstline=12,lastline=37]{jsx}{../ShoppingCartRedux/src/store/productSlice.js}
+\end{figure}
+
+\printbibliography
+\end{document}
